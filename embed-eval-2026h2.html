@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 하반기 평가 안내</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   2026년 하반기 평가 안내 — 5장짜리 단일 HTML
+   고치는 법: ① 색·글꼴은 아래 :root  ② 글자는 각 <section> 안(「SLIDE n」 주석 표시)
+   ③ 크기는 1920×1080 무대 기준 px, 화면 크기에 맞춰 통째로 줄어든다.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --navy:#0B1F4B;        /* 다크 네이비: 제목·강조 바탕 */
+  --blue:#2563EB;        /* 포인트 블루 */
+  --blue-2:#8DB2FF;      /* 연한 블루(네이비 위 글자·보조 막대) */
+  --sky:#EEF4FF;         /* 아주 연한 블루(카드 바탕) */
+  --sky-2:#D3E1FA;       /* 카드 속 구분선 */
+  --line:#E1E7F2;        /* 얇은 선 */
+  --mute:#5A6781;        /* 보조 글자 */
+  --bg:#FFFFFF;
+  --font:'Pretendard','Pretendard Variable','Noto Sans KR',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:var(--font);color:var(--navy);-webkit-font-smoothing:antialiased}
+
+/* 무대: 1920×1080 고정, 화면에 맞춰 가운데에서 비율 유지하며 확대·축소 */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:84px 100px 0;opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .5s ease,transform .5s ease,visibility 0s .5s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease,transform .5s ease}
+.slide.past{transform:translateX(-40px)}
+
+/* 공통: 위쪽 제목줄 */
+.eyebrow{display:flex;align-items:center;gap:18px}
+.eyebrow .no{font-size:34px;font-weight:800;color:var(--blue);letter-spacing:-.01em}
+.eyebrow .bar{width:44px;height:4px;background:var(--blue);border-radius:2px}
+h2{margin-top:14px;font-size:68px;line-height:1.15;font-weight:800;letter-spacing:-.035em}
+.lead{margin-top:22px;font-size:32px;line-height:1.5;font-weight:500;color:var(--mute);letter-spacing:-.02em}
+.foot{position:absolute;left:100px;bottom:44px;font-size:22px;font-weight:600;color:#9AA6BD;letter-spacing:-.01em}
+
+/* ── SLIDE 1 표지 ── */
+.cover{display:flex;flex-direction:column;justify-content:center;padding-bottom:70px}
+.cover .kicker{font-size:30px;font-weight:700;color:var(--blue);letter-spacing:.02em}
+.cover h1{margin-top:26px;font-size:150px;line-height:1.08;font-weight:800;letter-spacing:-.05em}
+.cover h1 em{font-style:normal;color:var(--blue)}
+.cover .sub{margin-top:44px;font-size:38px;line-height:1.5;font-weight:500;color:var(--mute);letter-spacing:-.03em}
+.eq{margin-top:64px;display:flex;align-items:center;gap:28px}
+.pill{padding:26px 44px;border-radius:22px;font-size:36px;font-weight:700;letter-spacing:-.03em;background:var(--sky);color:var(--navy)}
+.pill.final{background:var(--navy);color:#fff}
+.op{font-size:48px;font-weight:300;color:var(--mute)}
+.cover .cap{margin-top:24px;font-size:28px;color:var(--mute);letter-spacing:-.02em}
+
+/* ── SLIDE 2 평가 구성 (가로형 카드 3줄: 구분 | 대상 | 내용) ── */
+.rows{margin-top:56px;display:flex;flex-direction:column;gap:26px}
+.row{display:grid;grid-template-columns:520px 1fr;height:218px;border:2px solid var(--line);border-radius:28px;overflow:hidden;background:#fff}
+.row .kind{display:flex;flex-direction:column;justify-content:center;padding:0 54px;background:var(--navy);color:#fff}
+.row .kind .en{font-size:26px;font-weight:700;letter-spacing:.04em;color:var(--blue-2)}
+.row .kind .ko{margin-top:6px;font-size:60px;font-weight:800;letter-spacing:-.04em}
+.row .body{display:grid;grid-template-columns:420px 1fr}
+.row .cell{display:flex;flex-direction:column;justify-content:center;padding:0 54px}
+.row .cell + .cell{border-left:2px solid var(--line)}
+.cell .lab{font-size:24px;font-weight:700;color:var(--blue);letter-spacing:.02em}
+.cell .val{margin-top:12px;font-size:42px;line-height:1.35;font-weight:700;letter-spacing:-.03em}
+.cell .val.txt{font-size:36px;font-weight:600;color:var(--navy)}
+
+/* ── SLIDE 3 직무레벨 (가로 카드 3개, 계단식으로 높아진다) ── */
+.steps{position:absolute;left:100px;right:100px;top:360px;bottom:250px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.lv{border-radius:30px;padding:46px 52px;display:flex;flex-direction:column}
+.lv .no{font-size:112px;line-height:1;font-weight:800;letter-spacing:-.05em}
+.lv .nm{margin-top:14px;font-size:40px;font-weight:800;letter-spacing:-.03em}
+.lv .ds{margin-top:22px;font-size:31px;line-height:1.55;font-weight:500;letter-spacing:-.03em}
+.lv.l1{background:var(--sky);color:var(--navy)}
+.lv.l1 .no{color:var(--blue)}
+.lv.l2{background:var(--blue);color:#fff}
+.lv.l2 .no{color:#fff}
+.lv.l2 .ds{color:rgba(255,255,255,.9)}
+.lv.l3{background:var(--navy);color:#fff}
+.lv.l3 .no{color:var(--blue-2)}
+.lv.l3 .ds{color:rgba(255,255,255,.82)}
+.notes{position:absolute;left:100px;right:100px;bottom:96px;font-size:26px;line-height:1.7;color:var(--mute);letter-spacing:-.02em}
+
+/* ── SLIDE 4 일정 (가로 타임라인 + 역량평가 막대) ── */
+.tl{position:relative;margin-top:76px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:var(--line)}
+.st{position:relative;padding-top:56px}
+.st .dot{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:#fff;border:6px solid var(--blue)}
+.st.alt .dot{background:var(--navy);border-color:var(--navy)}
+.st .d1{font-size:50px;line-height:1.15;font-weight:800;letter-spacing:-.04em;color:var(--navy);white-space:nowrap}
+.st .d2{font-size:50px;line-height:1.15;font-weight:800;letter-spacing:-.04em;color:var(--blue);white-space:nowrap}
+.st .tt{margin-top:26px;min-height:94px;font-size:36px;line-height:1.3;font-weight:800;letter-spacing:-.035em}
+.st ul{margin-top:16px;list-style:none;font-size:27px;line-height:1.55;font-weight:500;color:var(--mute);letter-spacing:-.025em}
+.st li{position:relative;padding-left:20px}
+.st li::before{content:"";position:absolute;left:0;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--blue-2)}
+.after{position:absolute;left:100px;right:100px;bottom:112px;height:150px;border-radius:26px;background:var(--sky);padding:0 52px;display:flex;align-items:center;gap:56px}
+.after .dt{flex:none;font-size:50px;font-weight:800;letter-spacing:-.04em;color:var(--navy);white-space:nowrap}
+.after .vr{flex:none;width:2px;height:70px;background:var(--sky-2)}
+.after .tt2{font-size:36px;font-weight:800;letter-spacing:-.035em}
+.after .ds2{margin-top:6px;font-size:27px;font-weight:500;color:var(--mute);letter-spacing:-.025em}
+
+/* ── SLIDE 5 필수 사항 (누적 막대) ── */
+.wt{margin-top:44px;display:flex;align-items:flex-start;gap:56px}
+.wt .bw{flex:1}
+.stack{display:flex;gap:5px;height:112px}
+.stack div{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;letter-spacing:-.03em}
+.sg1{width:5%;background:var(--blue);color:#fff;border-radius:22px 0 0 22px}
+.sg2{width:5%;background:var(--blue-2);color:var(--navy)}
+.sg3{width:90%;background:var(--navy);color:#fff;border-radius:0 22px 22px 0;font-size:46px !important}
+.total{text-align:right;flex:none}
+.total .n{font-size:150px;line-height:.95;font-weight:800;letter-spacing:-.06em;color:var(--navy)}
+.total .n small{font-size:84px;font-weight:800;color:var(--blue);margin-left:4px}
+.total .l{margin-top:10px;font-size:26px;font-weight:700;color:var(--mute)}
+.brk{margin-top:16px;display:flex;align-items:flex-start;gap:5px;font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.03em}
+.brk .b{border-top:4px solid;padding-top:12px;white-space:nowrap}
+.brk .b1{width:10%;border-color:var(--blue);color:var(--blue);overflow:visible}
+.brk .b3{width:90%;border-color:var(--navy);color:var(--navy);text-align:right}
+.items{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.it{border:2px solid var(--line);border-radius:26px;padding:28px 40px 26px;position:relative;overflow:hidden}
+.it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c)}
+.it .k{font-size:22px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.it .n{margin-top:8px;font-size:32px;line-height:1.3;white-space:nowrap;font-weight:800;letter-spacing:-.035em}
+.it .w{margin-top:14px;display:flex;align-items:baseline;justify-content:space-between}
+.it .w b{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.05em;color:var(--c)}
+.it .w span{font-size:26px;font-weight:600;color:var(--mute);letter-spacing:-.02em;text-align:right}
+.must{position:absolute;left:100px;right:100px;bottom:92px;display:flex;align-items:center;gap:30px;background:var(--sky);border-radius:26px;padding:0 48px;height:112px}
+.must .t{flex:none;padding:10px 22px;border-radius:14px;background:var(--navy);color:#fff;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.must .m{font-size:38px;font-weight:700;letter-spacing:-.035em}
+.must .m b{color:var(--blue);font-weight:800}
+
+/* 아래 조작줄: 이전 · 번호 · 다음 · 전체 화면 */
+#ui{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(11,31,75,.92);color:#fff;font-size:16px;font-weight:600;transition:opacity .4s;z-index:9}
+#ui.hide{opacity:0;pointer-events:none}
+#ui button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+#ui button:hover{background:rgba(255,255,255,.16)}
+#ui .num{min-width:74px;text-align:center;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+body.noui #ui{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ═════════ SLIDE 1 · 표지 ═════════ -->
+<section class="slide cover">
+  <div class="kicker">2026 H2 PERFORMANCE REVIEW</div>
+  <h1>2026년<br><em>하반기</em> 평가 안내</h1>
+  <p class="sub">하반기 평가는 올 한 해의 성과를 최종적으로 확인하고 마무리하는 과정입니다</p>
+  <div class="eq">
+    <span class="pill">상반기 평가 결과</span><span class="op">+</span>
+    <span class="pill">하반기 평가 결과</span><span class="op">→</span>
+    <span class="pill final">2026년 최종 평가</span>
+  </div>
+  <p class="cap">하반기 평가 결과는 상반기 평가 결과와 합산하여 2026년 최종 평가에 반영됩니다.</p>
+</section>
+
+<!-- ═════════ SLIDE 2 · 01 평가 구성 ═════════ -->
+<section class="slide">
+  <div class="eyebrow"><span class="no">01</span><span class="bar"></span></div>
+  <h2>평가 구성</h2>
+  <div class="rows">
+    <div class="row">
+      <div class="kind"><span class="en">PERFORMANCE</span><span class="ko">성과평가</span></div>
+      <div class="body">
+        <div class="cell"><span class="lab">평가 대상</span><span class="val">리더 및 팀원</span></div>
+        <div class="cell"><span class="lab">평가 내용</span><span class="val txt">하반기 개인 KPI 및<br>목표 달성 수준 평가</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="kind"><span class="en">COMPETENCY</span><span class="ko">역량평가</span></div>
+      <div class="body">
+        <div class="cell"><span class="lab">평가 대상</span><span class="val">팀원</span></div>
+        <div class="cell"><span class="lab">평가 내용</span><span class="val txt">직무레벨별(L1~L3) 역할과 기대 수준을<br>기반으로 한 역량 평가</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="kind"><span class="en">LEADERSHIP</span><span class="ko">리더평가</span></div>
+      <div class="body">
+        <div class="cell"><span class="lab">평가 대상</span><span class="val">리더</span></div>
+        <div class="cell"><span class="lab">평가 내용</span><span class="val txt">리더의 역할과 기대 수준을<br>기반으로 한 평가</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">2026년 하반기 평가 안내</div>
+</section>
+
+<!-- ═════════ SLIDE 3 · 02 직무레벨 및 역량평가 기준 ═════════ -->
+<section class="slide">
+  <div class="eyebrow"><span class="no">02</span><span class="bar"></span></div>
+  <h2>직무레벨 및 역량평가 기준</h2>
+  <p class="lead">직무레벨별 역할과 기대 수준을 기준으로<br>역량평가를 진행합니다.</p>
+  <div class="steps">
+    <div class="lv l1"><div class="no">L1</div><div class="nm">Junior (주니어)</div><div class="ds">직무 기본역량을 기반으로<br>맡은 업무를 안정적으로 수행</div></div>
+    <div class="lv l2"><div class="no">L2</div><div class="nm">Middle (미들)</div><div class="ds">독립적인 업무 수행과<br>주도적인 문제 해결 및 개선</div></div>
+    <div class="lv l3"><div class="no">L3</div><div class="nm">Senior (시니어)</div><div class="ds">직무 전문성을 기반으로 복합적인<br>문제 해결 및 조직 성과에 기여</div></div>
+  </div>
+  <div class="notes">
+    ※ 직무레벨별 역할과 기대 수준에 따라 평가 기준을 차등 적용합니다.<br>
+    ※ 역량평가는 개인별 직무레벨 최종 확정 후 별도 발송 예정입니다.
+  </div>
+  <div class="foot">2026년 하반기 평가 안내</div>
+</section>
+
+<!-- ═════════ SLIDE 4 · 03 하반기 평가 일정 ═════════ -->
+<section class="slide">
+  <div class="eyebrow"><span class="no">03</span><span class="bar"></span></div>
+  <h2>하반기 평가 일정</h2>
+  <div class="tl">
+    <div class="st">
+      <span class="dot"></span>
+      <div class="d1">12/07(월)</div><div class="d2">~ 12/11(금)</div>
+      <div class="tt">하반기 성과평가<br>항목 작성</div>
+      <ul><li>개인 KPI 및 평가항목 작성</li><li>KPI별 가중치 설정</li></ul>
+    </div>
+    <div class="st alt">
+      <span class="dot"></span>
+      <div class="d1">12/08(화)</div><div class="d2">~ 12/18(금)</div>
+      <div class="tt">역량평가</div>
+      <ul><li>직무레벨 최종 확정 후 평가 발송 예정</li></ul>
+    </div>
+    <div class="st">
+      <span class="dot"></span>
+      <div class="d1">12/14(월)</div><div class="d2">~ 12/18(금)</div>
+      <div class="tt">하반기 성과평가<br>작성 완료</div>
+      <ul><li>개인 KPI 달성 수준 평가</li><li>주요 성과 및 평가 내용 작성 완료</li></ul>
+    </div>
+    <div class="st">
+      <span class="dot"></span>
+      <div class="d1">12/21(월)</div><div class="d2">~ 2027/01/08(금)</div>
+      <div class="tt">평가 결과 공유<br>및 피드백</div>
+      <ul><li>평가 결과 공유</li><li>리더와 구성원 간 평가 피드백 진행</li></ul>
+    </div>
+  </div>
+  <div class="after">
+    <span class="dt">2027년 1월 중</span><span class="vr"></span>
+    <div><div class="tt2">평가 결과 이의신청</div><div class="ds2">평가 결과에 대한 이의신청 접수</div></div>
+  </div>
+  <div class="foot">2026년 하반기 평가 안내</div>
+</section>
+
+<!-- ═════════ SLIDE 5 · 04 하반기 성과평가 필수 사항 ═════════ -->
+<section class="slide">
+  <div class="eyebrow"><span class="no">04</span><span class="bar"></span></div>
+  <h2>하반기 성과평가 필수 사항</h2>
+  <p class="lead">모든 구성원은 성과평가 작성 시 전사 공통 KPI를 반드시 포함해야 합니다.</p>
+
+  <div class="wt">
+    <div class="bw">
+      <div class="stack"><div class="sg1">5%</div><div class="sg2">5%</div><div class="sg3">90%</div></div>
+      <div class="brk"><div class="b b1">전사 공통 KPI 10%</div><div class="b b3">개인 KPI 90%</div></div>
+    </div>
+    <div class="total"><div class="n">100<small>%</small></div><div class="l">전체 KPI 가중치</div></div>
+  </div>
+
+  <div class="items">
+    <div class="it" style="--c:var(--blue)"><div class="k">전사 공통 KPI</div><div class="n">성장을 위한 재무안정성 확보</div><div class="w"><b>5%</b><span>필수 반영<br>ME 등급 적용</span></div></div>
+    <div class="it" style="--c:var(--blue-2)"><div class="k">전사 공통 KPI</div><div class="n">AI 업무자동화</div><div class="w"><b>5%</b><span>필수 반영</span></div></div>
+    <div class="it" style="--c:var(--navy)"><div class="k">개인 KPI</div><div class="n">개인별 KPI 및 목표</div><div class="w"><b>90%</b><span>개인별 작성</span></div></div>
+  </div>
+
+  <div class="must"><span class="t">필수 확인 사항</span><span class="m">전체 KPI 가중치의 합계는 반드시 <b>100%</b>가 되어야 합니다</span></div>
+  <div class="foot">2026년 하반기 평가 안내</div>
+</section>
+
+</div>
+
+<!-- 조작줄 -->
+<div id="ui">
+  <button id="bPrev" aria-label="이전">◀</button>
+  <span class="num" id="num">01 / 05</span>
+  <button id="bNext" aria-label="다음">▶</button>
+  <button id="bFs" aria-label="전체 화면" title="전체 화면 (F)">⛶</button>
+</div>
+
+<script>
+/* 이동: ← → · PageUp/PageDown · Space · Home/End · 번호 주소(#3) · F 전체 화면
+   주소 옵션: ?auto=20 (20초마다 자동 넘김·반복) · ?ui=0 (조작줄 숨김) */
+(function () {
+  var stage = document.getElementById('stage'), slides = [].slice.call(stage.querySelectorAll('.slide'));
+  var ui = document.getElementById('ui'), num = document.getElementById('num'), N = slides.length, cur = 0, hideT;
+  var Q = new URLSearchParams(location.search);
+  if (Q.get('ui') === '0') document.body.classList.add('noui');
+
+  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function show(i, instant) {
+    cur = Math.max(0, Math.min(N - 1, i));
+    slides.forEach(function (el, k) {
+      if (instant) el.style.transition = 'none';
+      el.classList.toggle('on', k === cur); el.classList.toggle('past', k < cur);
+    });
+    if (instant) { void stage.offsetWidth; slides.forEach(function (el) { el.style.transition = ''; }); }
+    num.textContent = pad(cur + 1) + ' / ' + pad(N);
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  }
+  function next() { show(cur + 1); } function prev() { show(cur - 1); }
+  function fs() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+
+  document.getElementById('bNext').onclick = next; document.getElementById('bPrev').onclick = prev; document.getElementById('bFs').onclick = fs;
+  addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { next(); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { prev(); e.preventDefault(); }
+    else if (k === 'Home') show(0); else if (k === 'End') show(N - 1);
+    else if (k === 'f' || k === 'F') fs();
+  });
+  addEventListener('resize', fit);
+  function wake() { ui.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(function () { ui.classList.add('hide'); }, 2800); }
+  addEventListener('mousemove', wake); addEventListener('keydown', wake); addEventListener('touchstart', wake);
+
+  fit();
+  var h = parseInt((location.hash || '').slice(1), 10);
+  show(h >= 1 && h <= N ? h - 1 : 0, true);
+  wake();
+
+  var auto = parseFloat(Q.get('auto'));
+  if (auto > 0) setInterval(function () { show(cur + 1 >= N ? 0 : cur + 1); }, auto * 1000);
+})();
+</script>
+</body>
+</html>
