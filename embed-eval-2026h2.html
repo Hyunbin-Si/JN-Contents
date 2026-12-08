@@ -272,7 +272,7 @@ body.noui #ui{display:none}
 
 <script>
 /* 이동: ← → · PageUp/PageDown · Space · Home/End · 번호 주소(#3) · F 전체 화면
-   주소 옵션: ?auto=20 (20초마다 자동 넘김·반복) · ?ui=0 (조작줄 숨김) */
+   주소 옵션: ?s=3 (3번 장으로 열기) · ?auto=20 (20초마다 자동 넘김·반복) · ?ui=0 (조작줄 숨김) */
 (function () {
   var stage = document.getElementById('stage'), slides = [].slice.call(stage.querySelectorAll('.slide'));
   var ui = document.getElementById('ui'), num = document.getElementById('num'), N = slides.length, cur = 0, hideT;
@@ -307,7 +307,7 @@ body.noui #ui{display:none}
   addEventListener('mousemove', wake); addEventListener('keydown', wake); addEventListener('touchstart', wake);
 
   fit();
-  var h = parseInt((location.hash || '').slice(1), 10);
+  var h = parseInt(Q.get('s') || (location.hash || '').slice(1), 10);   /* ?s=3 → 3번 장만 열기(덱에서 장마다 따로 넣을 때) */
   show(h >= 1 && h <= N ? h - 1 : 0, true);
   wake();
 
