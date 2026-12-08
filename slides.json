@@ -20,7 +20,7 @@
     { "id": 15, "type": "embed", "duration": 30, "src": "embed-cp-remote-1.html", "title": "재택근무 ① 언제 쓸 수 있나요" },
     { "id": 16, "type": "embed", "duration": 30, "src": "embed-cp-remote-reason.html", "title": "재택근무 ② 사유 (질병·부상 요건)" },
     { "id": 17, "type": "embed", "duration": 30, "src": "embed-cp-remote-2.html", "title": "재택근무 ③ 근무 시간" },
-    { "id": 18, "type": "embed", "duration": 30, "src": "embed-berrygood-1.html", "title": "베리굿 소개" },
-    { "id": 19, "type": "embed", "duration": 30, "src": "embed-berrygood-2.html", "title": "베리굿 사용 안내" }
+    { "id": 18, "type": "embed", "duration": 30, "src": "embed-berrygood-xmas-1.html", "title": "베리굿 소개" },
+    { "id": 19, "type": "embed", "duration": 30, "src": "embed-berrygood-xmas-2.html", "title": "베리굿 사용 안내" }
   ]
 }
