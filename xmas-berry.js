@@ -79,9 +79,11 @@
   if (slide) {
     var g = document.createElementNS(NS, 'svg');
     g.setAttribute('class', 'xg'); g.setAttribute('viewBox', '0 0 1920 130');
-    var xs = [-20, 470, 960, 1450, 1940], sag = 46, out = '', bc = ['#E8474B', '#F5B71E', '#3DAA5C', '#4FA3E0', '#E8474B', '#F5B71E'], k, t, c = 0;
-    for (k = 0; k < 4; k++) {
-      var x0 = xs[k], x1 = xs[k + 1], xm = (x0 + x1) / 2;
+    /* 위 가운데(날씨 알림 상자 자리, x 540~1380)는 비워 둔다 — 전구 줄은 양옆 두 덩어리 */
+    var segs = [[-20, 260], [260, 540], [1380, 1660], [1660, 1940]], ties = [260, 540, 1380, 1660];
+    var sag = 46, out = '', bc = ['#E8474B', '#F5B71E', '#3DAA5C', '#4FA3E0', '#E8474B', '#F5B71E'], k, t, c = 0;
+    for (k = 0; k < segs.length; k++) {
+      var x0 = segs[k][0], x1 = segs[k][1], xm = (x0 + x1) / 2;
       out += '<path d="M' + x0 + ' -4 Q' + xm + ' ' + (sag * 2 - 4) + ' ' + x1 + ' -4" fill="none" stroke="#2F7D4E" stroke-width="4" stroke-linecap="round"/>';
       for (t = 0.09; t < 0.95; t += 0.1) {
         var bx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * xm + t * t * x1, by = -4 + 4 * sag * t * (1 - t);
@@ -90,8 +92,8 @@
                '<ellipse cx="' + bx + '" cy="' + (by + 22) + '" rx="9.5" ry="14" fill="' + col + '"/><ellipse cx="' + (bx - 3) + '" cy="' + (by + 17) + '" rx="2.6" ry="4.6" fill="#fff" opacity=".55"/></g>';
       }
     }
-    for (k = 1; k < 4; k++) { /* 이음매 리본 */
-      var rx = xs[k];
+    for (k = 0; k < ties.length; k++) { /* 이음매 리본 */
+      var rx = ties[k];
       out += '<g><path d="M' + rx + ' -2 L' + (rx - 26) + ' 22 L' + (rx - 8) + ' 26Z M' + rx + ' -2 L' + (rx + 26) + ' 22 L' + (rx + 8) + ' 26Z" fill="#C8202F"/>' +
              '<path d="M' + rx + ' 4 L' + (rx - 12) + ' 38 L' + rx + ' 31 L' + (rx + 12) + ' 38Z" fill="#A81826"/><circle cx="' + rx + '" cy="6" r="8" fill="#E8474B"/></g>';
     }
