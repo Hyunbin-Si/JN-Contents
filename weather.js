@@ -2,7 +2,7 @@
    · 날씨: Open-Meteo(무료·키 없음) 서울 강남구 현재값 + 일출·일몰. 30분마다 다시 읽고, 못 읽으면 마지막 값 → 그것도 없으면 「맑음」.
    · 장면: 맑음(모서리에서 내리쬐는 햇빛) · 구름 조금 · 흐림 · 안개 · 비 · 눈 · 천둥 · 맑은 밤(은은한 달빛)
    · 모퉁이 알림: 기온 + 한 줄 문구
-   · 시험: 주소 ?wx=rain&temp=7 (clear partly cloudy fog rain snow storm, 밤은 &night=1, 해질녘 &golden=1, 해 위치 &side=left, 달 모양 &phase=0~1)
+   · 시험: 주소 ?wx=rain&temp=7 (clear partly cloudy fog rain snow storm, 밤은 &night=1, 해질녘 &golden=1, 해 위치 &side=left, 달 모양 &phase=0~1, 구름 단계 &cloud=0~4)
            콘솔 Weather.preview('clear', 7, false) */
 (function () {
   var CFG = { lat: 37.5172, lon: 127.0473, place: '강남구', refresh: 30 * 60 * 1000, side: 'right', rotate: 'cycle', msgEvery: 5 * 60 * 1000 };
@@ -46,10 +46,17 @@
     '.wx-moon .disc svg{display:block;width:100%;height:100%;overflow:visible}' +
     /* 구름·안개 */
     '.wx-fog{background:linear-gradient(180deg,rgba(236,240,244,calc(var(--fog)*.35)) 0%,rgba(236,240,244,calc(var(--fog)*.7)) 100%)}' +
-    '.wx-clouds{opacity:var(--cloud)}' +
-    '.wxc{position:absolute;inset:auto !important;width:44vmax;height:15vmax;border-radius:50%;filter:blur(2.2vmax);' +
-      'background:radial-gradient(closest-side,rgba(var(--cc),.95),rgba(var(--cc),0));animation:wxdrift linear infinite}' +
-    '@keyframes wxdrift{from{transform:translateX(-60vmax)}to{transform:translateX(150vmax)}}' +
+    /* 구름 4단계(1 구름 조금 · 2 조금 흐림 · 3 흐림 · 4 많이 흐림): 곱하기 층에 올려 글자는 그대로 선명하고 흰 바탕만 회색빛으로 물든다 */
+    '#wxs .wx-clouds{position:absolute;inset:0;opacity:var(--cloud);transition:opacity 2.4s ease}' +
+    '.cl{position:absolute;left:0;height:0;opacity:0;transition:opacity 3s ease;animation:wxdrift linear infinite;animation-duration:calc(var(--d)*var(--cs,1))}' +
+    '.cl>i{position:absolute;display:block;border-radius:50%;filter:blur(.28vmax);' +
+      'background:radial-gradient(circle at 50% 38%,rgba(var(--cc),.5) 0%,rgba(var(--cc),.62) 60%,rgba(var(--cc),.55) 80%,rgba(var(--cc),0) 100%)}' +
+    '.cl>u{position:absolute;display:block;left:0;right:0;bottom:0;height:34%;border-radius:50%;filter:blur(.8vmax);background:radial-gradient(closest-side,rgba(var(--cs2),.5),rgba(var(--cs2),0))}' +
+    '@keyframes wxdrift{from{transform:translateX(-52vmax)}to{transform:translateX(128vmax)}}' +
+    '.wx-blanket{position:absolute;left:-10%;right:-10%;top:-6%;height:70%;opacity:var(--bk,0);transition:opacity 3s ease;' +
+      'background:linear-gradient(180deg,rgba(var(--cc),.95) 0%,rgba(var(--cc),.62) 42%,rgba(var(--cc),0) 100%)}' +
+    '.wx-blanket i{position:absolute;display:block;border-radius:50%;filter:blur(3vmax);background:rgba(var(--cs2),.45);animation:wxmottle ease-in-out infinite alternate}' +
+    '@keyframes wxmottle{from{transform:translate(-3vmax,0) scale(1)}to{transform:translate(3vmax,1vmax) scale(1.12)}}' +
     /* 알림 상자: 기본은 위 가운데. 크기는 슬라이드(1920×1080) 기준 px 이고 화면이 달라지면 --u 로 같이 줄고 는다 */
     '#wx #wx-chip{position:absolute;left:50%;top:calc(var(--oy,0px) + var(--u,1)*14px);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u,1)*14px);' +
       'padding:calc(var(--u,1)*9px) calc(var(--u,1)*28px) calc(var(--u,1)*9px) calc(var(--u,1)*20px);border-radius:999px;' +
@@ -63,10 +70,10 @@
   if (Q.get('chip') === 'br' || Q.get('chip') === 'tl') root.classList.add(Q.get('chip'));
   root.innerHTML = '<div class="wx-tint"></div><div class="wx-warm"></div>' +
     '<div class="wx-moon"><div class="halo"></div><div class="o" id="wx-mo"></div><div class="disc"></div></div>' +
-    '<div class="wx-clouds"></div><div class="wx-fog"></div><canvas id="wx-cv"></canvas>' +
+    '<div class="wx-fog"></div><canvas id="wx-cv"></canvas>' +
     '<div id="wx-chip"><span class="i"></span><b></b><span class="p"></span><span class="t"></span></div>';
   var sunL = document.createElement('div'); sunL.id = 'wxs'; if (CFG.side === 'left') sunL.className = 'left';
-  sunL.innerHTML = '<div class="wx-sun"><div class="halo"></div><div class="o" id="wx-so"></div><div class="disc"></div></div>';
+  sunL.innerHTML = '<div class="wx-sun"><div class="halo"></div><div class="o" id="wx-so"></div><div class="disc"></div></div><div class="wx-clouds"></div>';
   document.body.appendChild(sunL);
   document.body.appendChild(root);
 
@@ -127,12 +134,23 @@
   root.querySelector('.wx-moon .disc').innerHTML = moonSVG(PH);
   moonFlip();
 
-  var clouds = root.querySelector('.wx-clouds');
-  var tops = [-3, 6, 14, 2, 10, 18];
-  for (var k = 0; k < 6; k++) {
-    var c = document.createElement('div'); c.className = 'wxc';
-    c.style.top = tops[k] + 'vmax'; c.style.animationDuration = (95 + k * 17) + 's'; c.style.animationDelay = (-k * 27) + 's';
-    c.style.width = (36 + (k % 3) * 9) + 'vmax'; clouds.appendChild(c);
+  /* 구름: 9덩이(각각 둥근 덩어리 5개) + 담요(많이 흐릴 때 하늘 전체를 덮는 층). 단계마다 보이는 덩이 수·색·속도가 달라진다 */
+  var clouds = sunL.querySelector('.wx-clouds'), cloudEls = [];
+  var CTOP = [1, 9, 17, 4, 13, 22, 7, 19, 11], CW = [22, 30, 26, 34, 24, 32, 28, 36, 30];
+  var PUFF = [[0, .38, .46], [.2, .12, .56], [.42, 0, .62], [.66, .14, .52], [.78, .4, .42]];
+  var bl = document.createElement('div'); bl.className = 'wx-blanket';
+  bl.innerHTML = '<i style="left:4%;top:8%;width:38%;height:34%;animation-duration:19s"></i><i style="left:40%;top:2%;width:34%;height:40%;animation-duration:25s;animation-delay:-7s"></i><i style="left:66%;top:12%;width:36%;height:32%;animation-duration:22s;animation-delay:-12s"></i>';
+  clouds.appendChild(bl);
+  for (var k = 0; k < 9; k++) {
+    var c = document.createElement('div'); c.className = 'cl';
+    c.style.top = CTOP[k] + 'vmax'; c.style.width = CW[k] + 'vmax'; c.style.setProperty('--d', (150 + (k % 4) * 34) + 's');
+    c.style.animationDelay = (-(k * 41) % 150) + 's';
+    c.innerHTML = '<u></u>' + PUFF.map(function (q) {
+      var w = q[2] * CW[k], h = w * .8;
+      return '<i style="left:' + (q[0] * CW[k]).toFixed(1) + 'vmax;top:' + (q[1] * CW[k] * .5).toFixed(1) + 'vmax;width:' + w.toFixed(1) + 'vmax;height:' + h.toFixed(1) + 'vmax"></i>';
+    }).join('');
+    c.querySelector('u').style.cssText = 'left:6%;right:6%;bottom:-' + (CW[k] * .12).toFixed(1) + 'vmax;height:' + (CW[k] * .22).toFixed(1) + 'vmax';
+    clouds.appendChild(c); cloudEls.push(c);
   }
   var chip = document.getElementById('wx-chip');
   var cv = document.getElementById('wx-cv'), cx = cv.getContext('2d'), parts = [], mode = null, raf = 0;
@@ -193,28 +211,46 @@
   }
   var lastSt = null;
   function refreshText() { if (lastSt) setText(phrase(lastSt.kind, lastSt.temp, !!lastSt.night)); }
+  /* 구름 단계: 0 맑음 · 1 구름 조금 · 2 조금 흐림 · 3 흐림 · 4 많이 흐림 */
+  var LVNAME = ['맑음', '구름 조금', '조금 흐림', '흐림', '많이 흐림'];
+  var CL_N = [0, 3, 5, 7, 9], CL_OP = [0, .7, .85, .95, 1], CL_SPEED = [1, 1, 1.25, 2, 4.5], CL_BK = [0, 0, .08, .36, .6];
+  var CL_COLOR = ['', '236,241,248', '218,226,239', '192,203,219', '156,168,188'], CL_SHADE = ['', '150,164,188', '136,150,176', '118,132,160', '96,110,138'];
+  var SUN_LV = [1, .75, .4, 0, 0], MOON_LV = [1, .85, .6, .35, .15], TINT_LV = [0, .02, .05, .1, .16];
+  function levelOfCover(c) { return c < 12 ? 0 : (c < 35 ? 1 : (c < 60 ? 2 : (c < 85 ? 3 : 4))); }
+  function norm(st) {
+    var kind = st.kind, lv = (typeof st.cloud === 'number') ? st.cloud : { clear: 0, partly: 1, cloudy: 3, fog: 0, rain: 4, snow: 3, storm: 4 }[kind];
+    if (kind === 'clear' || kind === 'partly' || kind === 'cloudy') kind = lv === 0 ? 'clear' : (lv <= 2 ? 'partly' : 'cloudy');
+    else if (kind === 'rain') lv = Math.max(lv, 3); else if (kind === 'snow') lv = Math.max(lv, 3); else if (kind === 'storm') lv = 4; else if (kind === 'fog') lv = Math.min(lv, 2);
+    return { kind: kind, cloud: lv, temp: st.temp, night: !!st.night, golden: !!st.golden };
+  }
   function apply(st) {
-    lastSt = st;
-    var kind = st.kind, night = !!st.night, s = root.style;
+    st = norm(st); lastSt = st;
+    var kind = st.kind, lv = st.cloud, night = !!st.night, s = root.style;
     var set = function (n, v) { s.setProperty(n, v); sunL.style.setProperty(n, v); };
     var sunny = (kind === 'clear' || kind === 'partly') && !night;
-    var moony = night && kind !== 'rain' && kind !== 'storm' && kind !== 'snow';
-    set('--sun', sunny ? (kind === 'clear' ? 1 : .55) : 0);
-    set('--moonv', moony ? (kind === 'fog' || kind === 'cloudy' ? .5 : 1) : 0);
+    var moony = night && (kind === 'clear' || kind === 'partly' || kind === 'cloudy' || kind === 'fog');
+    set('--sun', sunny ? SUN_LV[lv] : 0);
+    set('--moonv', moony ? (kind === 'fog' ? .5 : MOON_LV[lv]) : 0);
     set('--sc', st.golden ? '255,164,84' : '255,212,110');
-    set('--cloud', kind === 'partly' ? .45 : (kind === 'cloudy' ? .8 : (kind === 'rain' ? .7 : (kind === 'storm' ? .9 : (kind === 'snow' ? .55 : 0)))));
-    set('--cc', kind === 'partly' ? '255,255,255' : (kind === 'storm' ? '70,80,98' : (kind === 'rain' ? '140,152,168' : (kind === 'snow' ? '200,210,222' : '150,160,172'))));
+    var showN = (kind === 'fog') ? 0 : CL_N[lv];
+    var stormy = kind === 'storm', rainy = kind === 'rain', snowy = kind === 'snow';
+    set('--cc', stormy ? '104,114,134' : (rainy ? '158,170,188' : (snowy ? '210,218,229' : (CL_COLOR[lv] || '236,241,248'))));
+    set('--cs2', stormy ? '52,60,80' : (rainy ? '104,118,142' : (snowy ? '150,164,188' : (CL_SHADE[lv] || '150,164,188'))));
+    set('--cs', CL_SPEED[lv] || 1);
+    set('--bk', stormy ? .7 : (rainy ? .55 : (snowy ? .32 : CL_BK[lv])));
+    set('--cloud', showN > 0 ? 1 : 0);
+    cloudEls.forEach(function (el, i) { el.style.opacity = i < showN ? (stormy ? 1 : CL_OP[lv]) : 0; });
     set('--fog', kind === 'fog' ? 1 : 0);
     set('--warm', st.golden && sunny ? 1 : 0);
-    var tint = { clear: 0, partly: .03, cloudy: .09, fog: .05, rain: .16, snow: .05, storm: .26 }[kind] || 0;
+    var tint = (kind === 'clear' || kind === 'partly' || kind === 'cloudy') ? TINT_LV[lv] : ({ fog: .05, rain: .14, snow: .05, storm: .24 }[kind] || 0);
     if (night) tint += .12;
     set('--tint', Math.min(.34, tint).toFixed(2));
     set('--tintc', night ? '10,18,48' : (kind === 'snow' ? '60,80,120' : '24,34,60'));
-    startParticles(kind === 'rain' ? 'rain' : (kind === 'storm' ? 'storm' : (kind === 'snow' ? 'snow' : (sunny ? 'motes' : (moony ? 'stars' : null)))));
-    var ic = ICON[kind][night ? 1 : 0];
+    startParticles(kind === 'rain' ? 'rain' : (kind === 'storm' ? 'storm' : (kind === 'snow' ? 'snow' : (sunny ? 'motes' : (moony && lv <= 2 ? 'stars' : null)))));
+    var ic = (kind === 'partly' && lv === 2) ? '⛅' : ICON[kind][night ? 1 : 0];
     chip.querySelector('.i').textContent = (kind === 'clear' && night) ? '🌙' : ic;
     chip.querySelector('b').textContent = Math.round(st.temp) + '°';
-    chip.querySelector('.p').textContent = CFG.place + ' · ' + (night && kind === 'clear' ? '맑은 밤' : NAME[kind]);
+    chip.querySelector('.p').textContent = CFG.place + ' · ' + (night && kind === 'clear' ? '맑은 밤' : ((kind === 'clear' || kind === 'partly' || kind === 'cloudy') ? LVNAME[lv] : NAME[kind]));
     setText(phrase(kind, st.temp, night));
     chip.classList.add('on');
   }
@@ -292,11 +328,11 @@
       var tt = function (s) { return new Date(s).getTime(); }, n = tt(now), sr = tt(d.sunrise[0]), ss = tt(d.sunset[0]);
       golden = (n >= sr && n - sr < 75 * 60e3) || (n <= ss && ss - n < 75 * 60e3);
     } catch (e) {}
-    return { kind: kindOf(c.weather_code), temp: c.temperature_2m, night: night, golden: golden };
+    return { kind: kindOf(c.weather_code), cloud: (typeof c.cloud_cover === 'number') ? levelOfCover(c.cloud_cover) : undefined, temp: c.temperature_2m, night: night, golden: golden };
   }
   function load() {
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CFG.lat + '&longitude=' + CFG.lon +
-      '&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=Asia%2FSeoul&forecast_days=1';
+      '&current=temperature_2m,weather_code,cloud_cover,is_day&daily=sunrise,sunset&timezone=Asia%2FSeoul&forecast_days=1';
     fetch(url, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
       var st = fromApi(j); try { localStorage.setItem('wx-last', JSON.stringify(st)); } catch (e) {} apply(st);
     }).catch(function () {
@@ -306,13 +342,13 @@
   }
 
   window.Weather = {
-    preview: function (kind, temp, night, golden) { apply({ kind: kind, temp: temp, night: !!night, golden: !!golden }); },
+    preview: function (kind, temp, night, golden, cloud) { apply({ kind: kind, temp: temp, night: !!night, golden: !!golden, cloud: cloud }); },
     side: function (s) { root.classList.toggle('left', s === 'left'); sunL.classList.toggle('left', s === 'left'); moonFlip(); },
     next: function (i) { slotOverride = (typeof i === 'number') ? i : ((slotOverride === null ? 0 : slotOverride) + 1) % 3; refreshText(); },
     reload: load
   };
   setInterval(function () { if (slotOverride === null) refreshText(); }, CFG.msgEvery);
   if (Q.get('msg') !== null) slotOverride = parseInt(Q.get('msg'), 10) || 0;
-  if (Q.get('wx')) apply({ kind: Q.get('wx'), temp: parseFloat(Q.get('temp') || '5'), night: Q.get('night') === '1', golden: Q.get('golden') === '1' });
+  if (Q.get('wx')) apply({ kind: Q.get('wx'), temp: parseFloat(Q.get('temp') || '5'), night: Q.get('night') === '1', golden: Q.get('golden') === '1', cloud: Q.get('cloud') !== null ? parseInt(Q.get('cloud'), 10) : undefined });
   else { load(); setInterval(load, CFG.refresh); }
 })();
