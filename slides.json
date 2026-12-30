@@ -2,7 +2,7 @@
   "config": {
     "duration": 20,
     "accentColor": "#0dcc5a",
-    "rev": "2026-12-18 바람·몽글 구름"
+    "rev": "2026-12-30 베리굿 축하 꽃잎"
   },
   "slides": [
     { "id": 20, "type": "embed", "duration": 15, "src": "embed-eval-2026h2.html?s=1&ui=0", "title": "하반기 평가 · 표지" },
@@ -21,7 +21,7 @@
     { "id": 15, "type": "embed", "duration": 30, "src": "embed-cp-remote-1.html", "title": "재택근무 ① 언제 쓸 수 있나요" },
     { "id": 16, "type": "embed", "duration": 30, "src": "embed-cp-remote-reason.html", "title": "재택근무 ② 사유 (질병·부상 요건)" },
     { "id": 17, "type": "embed", "duration": 30, "src": "embed-cp-remote-2.html", "title": "재택근무 ③ 근무 시간" },
-    { "id": 18, "type": "embed", "duration": 30, "src": "embed-berrygood-xmas-1.html", "title": "베리굿 소개" },
-    { "id": 19, "type": "embed", "duration": 30, "src": "embed-berrygood-xmas-2.html", "title": "베리굿 사용 안내" }
+    { "id": 18, "type": "embed", "duration": 30, "src": "embed-berrygood-party-1.html", "title": "베리굿 소개" },
+    { "id": 19, "type": "embed", "duration": 30, "src": "embed-berrygood-party-2.html", "title": "베리굿 사용 안내" }
   ]
 }

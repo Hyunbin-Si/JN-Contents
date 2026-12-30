@@ -1,0 +1,23 @@
+/* 베리굿 축하 꽃잎 판 공용 효과 (embed-berrygood-party-*.html)
+   뒤층: 천천히 흩날리는 꽃잎 · 앞층: 몇 장만 크게 · 시작할 때 양쪽 아래에서 한 번 뿌려짐 */
+.pb{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pb.front{z-index:6}
+.pt,.pbst{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.pt{animation:pfall var(--dur) linear var(--delay) infinite}
+.pt svg,.pbst svg{width:100%;height:100%;display:block;overflow:visible;color:var(--c)}
+.pt svg{animation:pflip var(--fl) ease-in-out var(--delay) infinite}
+@keyframes pfall{from{transform:translate3d(var(--x0),-90px,0) rotate(var(--r0))}to{transform:translate3d(var(--x1),1160px,0) rotate(var(--r1))}}
+/* 꽃잎이 팔랑거리며 뒤집힌다 */
+@keyframes pflip{
+  0%,100%{transform:translateX(-26px) rotate3d(1,.5,0,0deg) rotate(-20deg)}
+  50%    {transform:translateX(26px)  rotate3d(1,.5,0,62deg) rotate(24deg)}
+}
+/* 시작 축하: 아래 양쪽에서 솟아올랐다가 떨어지며 사라진다 */
+.pbst{opacity:0;animation:pburst var(--dur) cubic-bezier(.16,.7,.35,1) var(--delay) 1 forwards}
+.pbst svg{animation:pflip 1.6s ease-in-out infinite}
+@keyframes pburst{
+  0%  {opacity:0;transform:translate3d(var(--sx),1100px,0) rotate(0deg) scale(.5)}
+  6%  {opacity:1}
+  50% {opacity:1;transform:translate3d(var(--mx),var(--my),0) rotate(var(--r1)) scale(1)}
+  100%{opacity:0;transform:translate3d(var(--ex),calc(var(--my) + 420px),0) rotate(var(--r2)) scale(.9)}
+}
