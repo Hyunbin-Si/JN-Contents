@@ -327,7 +327,7 @@
     var skyOn = (kind === 'clear' || kind === 'partly' || kind === 'cloudy') && lv <= 2;
     ['morning', 'day', 'evening', 'night'].forEach(function (n) { sunL.classList.toggle(n, skyOn && st.tod === n); });
     set('--sun', (sunny && st.tod === 'day') ? SUN_LV[lv] : 0);   /* 아침·해질녘의 해는 아래 모서리에 따로 그린다 */
-    set('--dust', [0, .6, 1][st.dust]);
+    set('--dust', [0, .3, .5][st.dust]);
     var du = chip.querySelector('.du');
     du.className = 'du' + (st.dust ? ' on' : '') + (st.dust === 2 ? ' d2' : '');
     du.textContent = st.dust ? '😷 초미세 ' + (st.dust === 2 ? '매우 나쁨' : '나쁨') : '';
