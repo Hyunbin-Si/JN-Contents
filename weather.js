@@ -2,7 +2,7 @@
    · 날씨: Open-Meteo(무료·키 없음) 서울 강남구 현재값 + 일출·일몰. 30분마다 다시 읽고, 못 읽으면 마지막 값 → 그것도 없으면 「맑음」.
    · 장면: 맑음(모서리에서 내리쬐는 햇빛) · 구름 조금 · 흐림 · 안개 · 비 · 눈 · 천둥 · 맑은 밤(은은한 달빛)
    · 시간대 하늘(비·눈·안개·많은 구름이 아닐 때): 아침(새 떼) · 낮(종이비행기) · 해질녘(새 떼) · 밤(별똥별)
-   · 미세먼지: 초미세 36 이상 「나쁨」· 76 이상 「매우 나쁨」 — 누런 막 + 알림 배지 (Open-Meteo 대기질, 예측 모델 값)
+   · 미세먼지: 초미세 36 이상 「나쁨」· 76 이상 「매우 나쁨」 — 떠다니는 알갱이 + 알림 배지(화면은 어둡게 하지 않음) (Open-Meteo 대기질, 예측 모델 값)
    · 모퉁이 알림: 기온 + 한 줄 문구 (가끔 예보: 오늘 비·눈 소식, 내일 기온 차 5도 이상) · 시험: &tod=morning|day|evening|night &pm=112 &fc=문구
    · 시험: 주소 ?wx=rain&temp=7 (clear partly cloudy fog rain snow storm, 밤은 &night=1, 해질녘 &golden=1, 해 위치 &side=left, 달 모양 &phase=0~1, 구름 단계 &cloud=0~4, 바람 &wavg=평균 &gust=순간(m/s) &soon=시각)
            콘솔 Weather.preview('clear', 7, false) */
@@ -91,9 +91,9 @@
     '@keyframes wxplane{0%{transform:translate(-16vw,6vh) rotate(-6deg)}25%{transform:translate(18vw,-2vh) rotate(-2deg)}50%{transform:translate(48vw,3vh) rotate(5deg)}75%{transform:translate(78vw,-3vh) rotate(-5deg)}100%{transform:translate(112vw,1vh) rotate(2deg)}}' +
     '.shoot{width:18vw;height:max(3px,.28vw);border-radius:4px;background:linear-gradient(90deg,rgba(80,110,220,0),rgba(80,110,220,.9));opacity:0;animation:wxshoot 9s ease-in infinite}' +
     '@keyframes wxshoot{0%{opacity:0;transform:rotate(24deg) translateX(0)}3%{opacity:1}14%{opacity:0;transform:rotate(24deg) translateX(30vw)}100%{opacity:0;transform:rotate(24deg) translateX(30vw)}}' +
-    /* 미세먼지: 누런 막 + 떠다니는 알갱이 */
-    '#wxs .wx-dust{opacity:var(--dust,0);background:linear-gradient(180deg,rgba(178,150,92,.14),rgba(178,150,92,.30))}' +
-    '.wx-dust i{position:absolute;display:block;border-radius:50%;background:rgba(140,112,60,.42);filter:blur(1px);animation:wxdust ease-in-out infinite alternate}' +
+    /* 미세먼지: 화면은 어둡게 하지 않고, 떠다니는 알갱이 조금 + 알림 배지로만 알린다 */
+    '#wxs .wx-dust{opacity:var(--dust,0)}' +
+    '.wx-dust i{position:absolute;display:block;border-radius:50%;background:rgba(172,134,66,.46);filter:blur(1px);animation:wxdust ease-in-out infinite alternate}' +
     '@keyframes wxdust{from{transform:translate(-2vw,1vh)}to{transform:translate(3vw,-2vh)}}' +
     '#wx-chip .du{display:none;font-size:.72em;font-weight:800;padding:.18em .7em;border-radius:999px;background:#efe3c4;color:#7a5510}#wx-chip .du.on{display:inline-block}#wx-chip .du.d2{background:#f7d9c8;color:#a0340f}';
   document.head.appendChild(css);
@@ -225,7 +225,7 @@
       '<path d="M134 26L196 8L166 48L158 32Z" fill="#fff" stroke="#4d79b3" stroke-width="2.4" stroke-linejoin="round"/><path d="M158 32L196 8" stroke="#4d79b3" stroke-width="2"/></svg></div>' +
     '<div class="act shoot" style="left:12vw;top:12vh;animation-delay:-.45s"></div><div class="act shoot" style="left:58vw;top:6vh;animation-delay:-5s"></div>';
   var dbox = sunL.querySelector('.wx-dust');
-  for (var m = 0; m < 70; m++) {
+  for (var m = 0; m < 30; m++) {
     var dd = document.createElement('i'), sz = 4 + (m * 7) % 9;
     dd.style.cssText = 'left:' + ((m * 61.8) % 100).toFixed(1) + '%;top:' + (14 + (m * 37.7) % 84).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (6 + m % 7) + 's;animation-delay:' + (-(m % 9)) + 's';
     dbox.appendChild(dd);
@@ -327,7 +327,7 @@
     var skyOn = (kind === 'clear' || kind === 'partly' || kind === 'cloudy') && lv <= 2;
     ['morning', 'day', 'evening', 'night'].forEach(function (n) { sunL.classList.toggle(n, skyOn && st.tod === n); });
     set('--sun', (sunny && st.tod === 'day') ? SUN_LV[lv] : 0);   /* 아침·해질녘의 해는 아래 모서리에 따로 그린다 */
-    set('--dust', [0, .3, .5][st.dust]);
+    set('--dust', [0, .7, 1][st.dust]);
     var du = chip.querySelector('.du');
     du.className = 'du' + (st.dust ? ' on' : '') + (st.dust === 2 ? ' d2' : '');
     du.textContent = st.dust ? '😷 초미세 ' + (st.dust === 2 ? '매우 나쁨' : '나쁨') : '';
