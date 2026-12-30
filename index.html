@@ -39,9 +39,17 @@
   "config": {
     "duration": 20,
     "accentColor": "#0dcc5a",
-    "rev": "2026-12-31 베리굿 축포 움직임"
+    "rev": "2026-12-31 새해 인사"
   },
   "slides": [
+    {
+      "id": 25,
+      "type": "embed",
+      "duration": 120,
+      "src": "embed-newyear-2027-c.html",
+      "title": "새해 인사",
+      "hideFrom": "2027-01-05"
+    },
     {
       "id": 20,
       "type": "embed",
@@ -180,6 +188,26 @@ try {
 </script>
 
 <script src="engine.js"></script>
+<script>
+/* slides.json 의 "hideFrom": "YYYY-MM-DD" — 그날 0시(TV 컴퓨터 시계)부터 그 장을 목록에서 뺀다. 켜 둔 TV 는 다음 장으로 넘어갈 때 빠진다. */
+(function () {
+  function gone(s) {
+    if (!s.hideFrom) return false;
+    var p = s.hideFrom.split('-');
+    return new Date() >= new Date(+p[0], p[1] - 1, +p[2]);
+  }
+  function drop() {
+    if (!SLIDES.some(gone)) return false;
+    SLIDES = SLIDES.filter(function (s) { return !gone(s); });
+    buildSlides(); buildDots(); current = 0; goTo(0);
+    return true;
+  }
+  var init0 = initWithData, next0 = next;
+  initWithData = function (data) { init0(data); drop(); };
+  next = function () { if (!drop()) next0(); };
+  drop();
+})();
+</script>
 <script src="weather.js?v=20261218"></script>
 </body>
 </html>
