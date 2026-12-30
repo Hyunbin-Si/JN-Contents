@@ -38,23 +38,66 @@
   }
 
   var back = document.getElementById('pb-back'), front = document.getElementById('pb-front'), i, e, s;
-  if (back) for (i = 0; i < 30; i++) {
-    s = rnd(24, 52); e = fall(back, s, i, 30);
+  function amb(layer) { if (!layer) return null; var w = document.createElement('div'); w.className = 'pamb'; layer.appendChild(w); return w; }
+  var backA = amb(back), frontA = amb(front);
+  if (backA) for (i = 0; i < 30; i++) {
+    s = rnd(24, 52); e = fall(backA, s, i, 30);
     e.style.opacity = s > 44 ? '.75' : '.9';
   }
-  if (front) for (i = 0; i < 5; i++) {
-    e = fall(front, rnd(30, 56), i, 5);
+  if (frontA) for (i = 0; i < 5; i++) {
+    e = fall(frontA, rnd(30, 56), i, 5);
     e.style.opacity = '.8';
     if (i % 2 === 0) e.style.filter = 'blur(1.2px)';
   }
-  /* 장이 열릴 때 한 번: 양쪽 아래에서 축하 꽃잎이 솟는다 */
-  if (front) for (i = 0; i < 36; i++) {
-    var left = i % 2 === 0;
-    e = make('pbst', rnd(26, 46), front);
-    var sx = left ? rnd(-40, 80) : rnd(1840, 1960), mx = left ? rnd(80, 760) : rnd(1160, 1840);
-    e.style.setProperty('--sx', px(sx)); e.style.setProperty('--mx', px(mx)); e.style.setProperty('--my', px(rnd(120, 620)));
-    e.style.setProperty('--ex', px(mx + (left ? 1 : -1) * rnd(30, 180)));
-    e.style.setProperty('--r1', deg(rnd(-360, 360))); e.style.setProperty('--r2', deg(rnd(-720, 720)));
-    e.style.setProperty('--dur', rnd(3.6, 5.2).toFixed(2) + 's'); e.style.setProperty('--delay', rnd(.2, .9).toFixed(2) + 's');
+  /* 장이 열릴 때 한 번: 양쪽 아래에서 축포처럼 터진 꽃잎.
+     솟기 → 느려지기 → 팔랑이며 떨어지기를 구간 없이 한 번에 계산한다(공기 저항 + 중력). 중간에 멈췄다 다시 출발하는 끊김이 없다. */
+  var DRAG = 2.2;                                   /* 공기 저항: 클수록 빨리 느려진다 */
+  function launch(n) {
+    var list = [], i;
+    for (i = 0; i < n; i++) {
+      var left = i % 2 === 0, el = make('pbst', rnd(24, 46), front);
+      var fallV = rnd(115, 195);                    /* 다 느려진 뒤 떨어지는 속도(px/초) */
+      list.push({
+        el: el, x: left ? rnd(-30, 60) : rnd(1860, 1950), y: rnd(1085, 1140),
+        vx: (left ? 1 : -1) * rnd(160, 1900), vy: -rnd(1300, 2650), g: fallV * DRAG,
+        rot: rnd(0, 360), spin: rnd(-420, 420), ph: rnd(0, 6.28), fr: rnd(3.2, 6), sway: rnd(18, 46),
+        wait: rnd(0, .22) + (i % 3) * .05, age: 0
+      });
+    }
+    return list;
+  }
+  function step(p, dt) {
+    if (p.wait > 0) { p.wait -= dt; return; }
+    p.age += dt;
+    p.vx += -DRAG * p.vx * dt; p.vy += (p.g - DRAG * p.vy) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.spin += (Math.sin(p.age * 1.3 + p.ph) * 60 - p.spin) * Math.min(1, dt * 1.2);   /* 처음엔 빙글, 점점 잔잔하게 */
+    p.rot += p.spin * dt;
+  }
+  function draw(p) {
+    if (p.wait > 0) { p.el.style.opacity = 0; return; }
+    var calm = Math.min(1, p.age / 1.6);            /* 좌우 흔들림은 서서히 커진다 */
+    var x = p.x + Math.sin(p.age * p.fr * .55 + p.ph) * p.sway * calm;
+    var flip = .68 + .32 * Math.cos(p.age * p.fr + p.ph);   /* .36~1 — 실처럼 얇아지지 않게 */
+    var o = Math.min(1, p.age / .08) * Math.min(1, Math.max(0, (1100 - p.y) / 190 + (p.vy < 0 ? 1 : 0)));
+    p.el.style.opacity = o.toFixed(2);
+    p.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) rotate(' + p.rot.toFixed(1) + 'deg) scaleX(' + flip.toFixed(3) + ')';
+  }
+  if (front) {
+    var parts = launch(48), last = null;
+    var still = parseFloat((location.search.match(/[?&]pt=([\d.]+)/) || [])[1]);   /* 확인용: ?pt=초 → 그 순간에 멈춰 보여 준다 */
+    if (still >= 0) { parts.forEach(function (p) { for (var t = 0; t < still; t += 1 / 60) step(p, 1 / 60); draw(p); }); }
+    else {
+      parts.forEach(draw);
+      requestAnimationFrame(function tick(now) {
+        var dt = last === null ? 1 / 60 : Math.min(.05, (now - last) / 1000); last = now;
+        parts = parts.filter(function (p) {
+          step(p, dt);
+          if (p.wait <= 0 && p.y > 1130 && p.vy > 0) { p.el.remove(); return false; }
+          draw(p); return true;
+        });
+        if (parts.length) requestAnimationFrame(tick);
+      });
+    }
   }
 })();

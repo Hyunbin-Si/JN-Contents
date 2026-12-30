@@ -12,12 +12,8 @@
   0%,100%{transform:translateX(-26px) rotate3d(1,.5,0,0deg) rotate(-20deg)}
   50%    {transform:translateX(26px)  rotate3d(1,.5,0,62deg) rotate(24deg)}
 }
-/* 시작 축하: 아래 양쪽에서 솟아올랐다가 떨어지며 사라진다 */
-.pbst{opacity:0;animation:pburst var(--dur) cubic-bezier(.16,.7,.35,1) var(--delay) 1 forwards}
-.pbst svg{animation:pflip 1.6s ease-in-out infinite}
-@keyframes pburst{
-  0%  {opacity:0;transform:translate3d(var(--sx),1100px,0) rotate(0deg) scale(.5)}
-  6%  {opacity:1}
-  50% {opacity:1;transform:translate3d(var(--mx),var(--my),0) rotate(var(--r1)) scale(1)}
-  100%{opacity:0;transform:translate3d(var(--ex),calc(var(--my) + 420px),0) rotate(var(--r2)) scale(.9)}
-}
+/* 흩날리는 꽃잎은 축포가 터진 뒤 스르륵 나타난다 */
+.pamb{position:absolute;inset:0;opacity:0;animation:pamb 2.6s ease-in 1.4s forwards}
+@keyframes pamb{to{opacity:1}}
+/* 시작 축포: 움직임은 petal-berry.js 가 매 화면마다 계산한다 */
+.pbst{opacity:0}
